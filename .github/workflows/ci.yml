@@ -1,9 +1,11 @@
 name: Python CI Workflow
+
 on:
   push:
     branches: [master]
   pull_request:
     branches: [master]
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -16,27 +18,39 @@ jobs:
           - "3.10"
           - "3.11"
           - "3.12"
+
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v2
+
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v2
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Upgrade pip
-        run: python3 -m pip install --upgrade pip
-      - name: Install dependencies
+
+      - name: Upgrade pip version
+        run: |
+          python3 -m pip install --upgrade pip
+
+      - name: Installs all the Dependencies
         run: |
           pip3 install -r requirements.txt
-          pip3 install -e .
-      - name: Check build
+          python3 setup.py install
+
+      - name: Checks the Application Build
         run: |
-          pip3 install build
-          python3 -m build
-      - name: Check documentation build
+          pip3 install wheel
+          python3 setup.py sdist bdist_wheel
+
+      - name: Checks the Documentation Build
         uses: ammaraskar/sphinx-action@master
         with:
           docs-folder: "docs/"
+
       - name: Lint with flake8
         run: |
           pip3 install flake8
           flake8 .
+
+      - name: Run tests
+        run: |
+          pytest test-kernel.py -v -k "TestDependencyCompatibility"
