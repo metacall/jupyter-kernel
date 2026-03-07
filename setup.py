@@ -42,6 +42,7 @@ setup(
     author_email="erbeusgriffincasper@gmail.com",
     url="https://github.com/metacall/jupyter-kernel",
     install_requires=install_requires,
+    packages=['metacall_jupyter'],
     classifiers=[
         "Intended Audience :: Developers",
         "License :: OSI Approved :: Apache Software License",
